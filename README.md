@@ -27,6 +27,10 @@ Swap the LD2450 on an [Apollo R PRO-1](https://apolloautomation.com/products/r-p
 
 ![cutaway](images/cradle-in-box-cutaway.png)
 
+The finished stack in the box, from above with the lid off (USB-C end at the top):
+
+![assembled, lid off](images/assembled-top.jpg)
+
 ## Hardware
 
 All parts are printed in PLA or PETG with no supports. The cradle and box print floor-down; the lids print plate-down.
