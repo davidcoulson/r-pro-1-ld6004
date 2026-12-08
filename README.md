@@ -10,14 +10,16 @@ Swap the LD2450 on an [Apollo R PRO-1](https://apolloautomation.com/products/r-p
 ## How it goes together
 
 1. **Remove the LD2450.** Unplug it from its 2 × 4 2 mm header. The LD2412 stays.
-2. **Wire up the LD6004.** It runs on 3.3 V. A Mini-360 buck converter makes the 3.3 V from a 5 V supply. Set the Mini-360 to 3.3 V *before* you connect the radar.
+2. **Wire up the LD6004.** It runs on 3.3 V, but the header's own 3.3 V pin didn't power it in testing. Instead, a Mini-360 buck converter makes 3.3 V from the header's 5 V pin. Set the Mini-360 to 3.3 V *before* you connect the radar.
 
-   | LD6004 | goes to |
+   | From | To |
    |---|---|
-   | 3V3 | Mini-360 OUT+ |
-   | GND | Mini-360 OUT− and R PRO-1 GND |
-   | RX | GPIO17 on the LD2450 header (ESP TX) |
-   | TX | GPIO18 on the LD2450 header (ESP RX) |
+   | Header 5V | Mini-360 IN+ |
+   | Header GND | Mini-360 IN− |
+   | Mini-360 OUT+ | LD6004 3V3 |
+   | Mini-360 OUT− | LD6004 GND |
+   | Header GPIO17 (ESP TX) | LD6004 RX |
+   | Header GPIO18 (ESP RX) | LD6004 TX |
 
    If the "Radar firmware" sensor stays empty after flashing, swap RX and TX.
 3. **Load the cradle on the bench.** Roll the R PRO-1 into the cradle LD2412 end first, the same way it would go into a box with built-in tabs. Then put the LD6004 antenna-down into its frame (the antenna end faces the LD2412 end) and the Mini-360 into the other frame. A dot of double-sided tape keeps each one in place.
