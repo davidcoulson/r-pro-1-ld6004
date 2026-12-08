@@ -35,6 +35,10 @@ The LD6004 and Mini-360 in their frames, wired before the board goes in:
 
 ![cradle wiring](images/cradle-wiring.jpg)
 
+The R PRO-1's LD2450 header is a 2×4 socket, so there's nothing to solder to. Push a 2×4 2 mm pin header into it to get pins for the wires:
+
+![pin header in the LD2450 socket](images/header-pins.jpg)
+
 The four wires soldered to the LD2450 header on the R PRO-1:
 
 ![header wiring](images/header-wiring.jpg)
