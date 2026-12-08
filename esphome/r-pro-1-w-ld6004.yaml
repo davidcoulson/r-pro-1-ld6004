@@ -1,0 +1,40 @@
+# Apollo R PRO-1 W with its LD2450 swapped for an HLK-LD6004 on the LD2450's 2 x 4 header.
+# Run vendor/fetch.sh first: it downloads Apollo's ESPHome package at a pinned commit and strips the LD2450.
+# Copy this file, change name/friendly_name, and give it your own secrets.
+substitutions:
+  name: r-pro-1-ld6004
+  friendly_name: R PRO-1 LD6004
+  # LD2450 header: ESP TX GPIO17 -> LD6004 RX, ESP RX GPIO18 <- LD6004 TX
+  radar_tx_pin: GPIO17
+  radar_rx_pin: GPIO18
+
+packages:
+  # Must stay first: everything below overrides it.
+  apollo: !include vendor/R_PRO-1_W.yaml
+  radar: !include ld6004-radar.yaml
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: false
+
+# Apollo's OTA updater would replace this build with stock firmware, which expects an LD2450. Remove it.
+ota:
+  - id: !remove ota_managed
+  - platform: esphome
+    password: !secret ota_password
+update:
+  - id: !remove update_http_request
+button:
+  - id: !remove update_firmware
+select:
+  - id: !remove firmware_selector
+http_request: !remove
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password

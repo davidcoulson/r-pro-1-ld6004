@@ -1,0 +1,89 @@
+# Hi-Link HLK-LD6004 60 GHz radar as an add-on ESPHome package, using the ld6004 component built into
+# ESPHome 2026.11. Include it from a device file and set the two UART pins there:
+#   substitutions:
+#     radar_tx_pin: GPIO17   # ESP TX -> module RX
+#     radar_rx_pin: GPIO18   # ESP RX <- module TX
+#   packages:
+#     radar: !include ld6004-radar.yaml
+
+substitutions:
+  radar_ignore_r: "0.0" # metres: > 0 ignores targets in a column straight below the radar (see Presence)
+  radar_ignore_z: "2.2" # metres down that column reaches
+
+uart: # a list, so it adds to a device's own UARTs instead of replacing them
+  - id: radar_uart
+    tx_pin: ${radar_tx_pin}
+    rx_pin: ${radar_rx_pin}
+    baud_rate: 115200
+
+ld6004:
+  id: radar
+  uart_id: radar_uart
+
+binary_sensor:
+  - platform: ld6004
+    detection_area_0: { name: "Radar area 0 presence" }
+  # Built from the targets rather than the module's own presence output, so a ghost from something shiny
+  # straight below (a stone counter, say) can be masked: set radar_ignore_r to the column's radius.
+  # Keep it a float literal: "0" would not compile.
+  - platform: template
+    name: "Presence"
+    device_class: occupancy
+    lambda: |-
+      auto real = [](float x, float y, float z) { return !std::isnan(x) && (std::hypot(x, y) > ${radar_ignore_r}f || z > ${radar_ignore_z}f); };
+      return real(id(radar_t1_x).state, id(radar_t1_y).state, id(radar_target_1_z).state) ||
+             real(id(radar_t2_x).state, id(radar_t2_y).state, id(radar_t2_z).state) ||
+             real(id(radar_t3_x).state, id(radar_t3_y).state, id(radar_t3_z).state);
+    filters:
+      - delayed_on: 2s # single ghost samples (1 s) stray outside the column
+      - delayed_off: 30s
+
+sensor:
+  - platform: ld6004
+    target_count: { name: "Radar targets" }
+    target_1:
+      x: { id: radar_t1_x, name: "Radar target 1 X" }
+      y: { id: radar_t1_y, name: "Radar target 1 Y" }
+      z: { id: radar_target_1_z, name: "Radar target 1 Z" }
+    target_2:
+      x: { id: radar_t2_x, name: "Radar target 2 X" }
+      y: { id: radar_t2_y, name: "Radar target 2 Y" }
+      z: { id: radar_t2_z, name: "Radar target 2 Z" }
+    target_3:
+      x: { id: radar_t3_x, name: "Radar target 3 X" }
+      y: { id: radar_t3_y, name: "Radar target 3 Y" }
+      z: { id: radar_t3_z, name: "Radar target 3 Z" }
+
+text_sensor:
+  - platform: ld6004
+    ota_version: { name: "Radar firmware" }
+
+# The component has no YAML settings, so the ceiling-mount values are hidden selects and numbers set
+# shortly after boot and daily (an interval, so it doesn't have to merge into the device's own on_boot).
+# Everything else stays at the module default.
+select:
+  - platform: ld6004
+    sensitivity: { name: "Radar sensitivity" }
+    work_mode: { name: "Radar work mode" }
+    installation_mode: { id: radar_installation_mode, internal: true }
+    trigger_speed: { id: radar_trigger_speed, internal: true }
+
+interval:
+  - interval: 24h
+    startup_delay: 15s
+    then:
+      - select.set: { id: radar_installation_mode, option: top }
+      - select.set: { id: radar_trigger_speed, option: fast }
+      # height band below the radar, metres: the first 0.5 m is ignored
+      - number.set: { id: radar_z_min, value: 0.5 }
+      - number.set: { id: radar_z_max, value: 3.0 } # set to your ceiling height
+
+number:
+  - platform: ld6004
+    hold_delay: { name: "Radar presence hold" }
+    z_min: { id: radar_z_min, internal: true }
+    z_max: { id: radar_z_max, internal: true }
+
+button:
+  - platform: ld6004
+    auto_interference: { name: "Radar learn interference" }

@@ -1,0 +1,280 @@
+// Apollo R PRO-1 box for mounting ABOVE the drywall: square, no flange, no drywall legs.
+// The closed cover sits on the back of the drywall so the radars look through it without touching it.
+// Fixing: a 300 x 18 x 2.8mm flat mending plate stood on edge between the box and the side of the joist.
+// The box bolts to the plate's last two holes (36mm apart, centre to centre)
+// with M4 countersunk bolts into captive nuts, countersinks facing the joist so the heads sit flush.
+// Slide the box along the joist away from the light hole and screw whichever plate holes you can reach into the joist.
+// Either of the two bolt walls can face the joist.
+// PCB tabs from the original ceiling-mount brackets (tab-foot-*.dxf): fit the board tilted, LD2412 end first.
+// Print cover-down, no supports.
+// xfmr_box adds a closed 28 x 35mm box on the USB-C end for a mains-to-5V module (HLK-10M05), with its own lid (part "xfmr_lid").
+cover_t    = 1.2;    // closed cover under the sensor; kept thin so the radar sees through it
+sensor_h   = 12.2;   // PCB surface to the face of the small radar board, its pins clipped short
+sensor_gap = 0.7;
+pcb_len    = 57.47;
+pcb_width  = 45.6;
+pcb_diag   = 68;
+pcb_gap    = 0.25;
+half       = 31.5;   // outside of the box, half its width (63mm square)
+h          = 33;     // box height
+xfmr_box   = true;    // transformer box on the USB-C (-x) end, printed with the box
+screw_z    = xfmr_box ? 25 : 9; // bolt centres, up from the drywall face. 9: middle of the 18mm plate resting on the drywall; 25 with the transformer box, plate higher up
+screw_x    = [-18, 18]; // the plate's last two holes, 36mm apart
+screw_d    = 4.5;    // M4 clearance
+nut_flats  = 6.75;   // M4 nut, measured
+nut_points = 7.8;    // nut_flats / cos(30)
+nut_fit    = 0.3;    // slot width over the flats: tight enough that the nut can't turn
+nut_t      = 3.2;
+skin       = 2.4;    // plastic between the bracket and the nut
+ld2450_y   = 4.5;
+ld2450_gap = 8;
+lid_t      = 2;      // lid plate
+skirt_h    = 3;      // lid skirt that presses into the box (RJ45 jack tops out about 29.3, the skirt bottom is at h - 3)
+skirt_t    = 1.6;
+fit        = 0.15;   // gap per side between skirt and box: friction fit, raise it if the lid is too tight
+usb_x      = -(pcb_len / 2 - 3.5); // USB-C centre: 3.5mm in from the LD2412 (-x) short edge, centred between the long sides
+usb_in     = usb_x + 4.5;          // hole edge toward the board centre: fixed, don't move it
+usb_hole   = [7, 12];              // grows outward from usb_in to x = -27.735: notches the skirt, leaving it 1.1mm thick here
+usb_r      = 0.5;                  // corner radius
+poe_x0     = -(pcb_len / 2 - 13.5); // RJ45 hole starts 13.5mm in from the same short edge, centred between the long sides
+poe_hole   = [17, 16.5];            // along the board x across it; square corners because the jack comes right up to the lid
+poe_vent_x = [6 : 6 : 24];          // the vent at x = 0 would run into the RJ45 hole
+lid_port   = "usb";                // which hole the lid gets: "usb" or "poe"
+vent_x     = [0 : 6 : 24];        // vent slot centres
+vent       = [2.5, 36];         // vent slot size
+xfmr_in    = [28, 35]; // its inside: out from the end wall x along it
+xfmr_wall  = 2;
+xfmr_floor = 2;       // on the drywall, under the mains side
+cable_hole = [usb_hole.y, usb_hole.x]; // one at each short (28mm) end of its lid, same size as the USB hole so the plug fits through
+cable_r    = usb_r;
+zip_slot   = [5, 2.5]; // zip-tie slot through both long walls of the transformer box, at bolt height: along x (tie width) by z
+// LD6004 option: the LD2450 comes off and an HLK-LD6004 lies antenna-down on the cover beside where it was (+y side),
+// with a Mini-360 buck (5V -> 3.3V for the LD6004) on the floor the LD2450 left. The LD2450's 2 x 4 2mm header
+// (x 19..26.5, y -9.2..-1.2) and the floor under it stay clear for the jumper wires. Positions from r-pro-1-pcb.obj:
+// nothing on the R PRO-1 hangs lower than z 11.7 (ESP32 module) over either pocket; the 10mm electrolytic starts at y 13.5.
+ld6004      = true;
+// Carrier (needs ld6004): a cradle that takes over the box's job. It carries the PCB tabs on two end walls and the
+// LD6004 / Mini-360 frames on a floor plate, so on the bench the R PRO-1 rolls into it LD2412-end first exactly as
+// it did into the box, everything gets wired, and the loaded cradle drops straight down into a plain box.
+// The lid skirt lands on the cradle's end walls and holds it all down. The box grows 1.4mm at each end to fit them.
+// Print the cradle plate-down, no supports. Hold the two small boards in their frames with a dot of double-sided tape.
+carrier     = true;
+ld_size     = [35, 7];   // LD6004 outline, measured
+ld_pcb_t    = 1.8;       // measured
+ld_aip_h    = 1.14;      // antenna package above its PCB, measured: it rests on the cover
+ld_rib      = [[2.5, 3.5], [26, 28]]; // ribs the PCB rests on, mm from the antenna-package end (that end faces -x)
+ld_pos      = [-12, 2.5]; // pocket corner
+ld_cover    = 1.5;       // cover under the LD6004: half a wavelength of 60GHz in PETG/PLA, so the plastic itself reflects least
+reg_board   = [17, 11];  // Mini-360, components up
+reg_board_t = 1;
+reg_h       = 4.5;       // with its inductor, only for the preview and the clearance check
+reg_pos     = [-6, -12.8]; // pocket corner, on the floor the LD2450 left
+push_depth  = 16.2;      // box top down to the back of the R PRO-1 with the cradle in, measured (the model says 17.2)
+push_extra  = 0.2;       // posts reach this far past it so the lid presses the board onto its tabs
+push_posts  = [[-1, 1, 6], [1, -1, 6], [1, 1, 6], [-1, -1, 4]]; // [x side, y side, size] in box coords; -x,-y has a part 4mm in
+reg_extra   = [0.8, 0.8]; // more room round the Mini-360 than clr: the first print was a squeeze both ways
+clr         = 0.2;       // gap round each board, per side
+frame_t     = 1.2;
+frame_over  = 0.5;
+wire_room   = 3;         // solder and wire bends above the LD6004 pads
+parts_low   = 11.7;      // lowest R PRO-1 part over the pockets
+plate_t     = 1.2;       // cradle floor plate
+cradle_t    = 1.2;       // cradle end walls
+cradle_clr  = 0.2;       // cradle to box, per side
+ld2412_fp   = [[-29, -18.5], [-15, 18.5]]; // floor the LD2412 board covers (face 0.7 above the cover): the plate stays off it
+rail_in     = 19.5;      // the plate's long-edge rails run from here out to the cavity wall, past the LD2412
+links       = [[-2.5, 1.5], [21, 25]];     // x spans of the struts from the LD6004 frame out to the +y rail
+part          = "box";  // "box", "lid", "xfmr_lid", "combo_lid" (both lids as one piece) or "carrier"
+preview_parts = false;
+check_fit     = false;
+
+pcb_z = cover_t + sensor_h + sensor_gap;
+cav_gx = carrier ? pcb_gap + cradle_t + cradle_clr : pcb_gap; // box cavity past the PCB, at the ends
+cav_gy = carrier ? pcb_gap + cradle_clr : pcb_gap;            // and along the long sides
+half_x = half + cav_gx - pcb_gap;                             // end walls keep their thickness
+zip_x  = -half_x - 4; // zip-tie slot centre, next to the radar box
+cy    = pcb_width / 2 + pcb_gap;
+
+lp = [ld_size.x + 2 * clr, ld_size.y + 2 * clr];
+mp = reg_board + [2, 2] * clr + reg_extra;
+ld_top = ld_cover + ld_aip_h + ld_pcb_t;
+
+assert(!ld6004 || ld_top + wire_room <= parts_low - 1, "LD6004 runs into the R PRO-1's parts");
+assert(!ld6004 || cover_t + (carrier ? plate_t : 0) + reg_h <= parts_low - 1, "Mini-360 runs into the R PRO-1's parts");
+assert(!carrier || ld6004, "the carrier holds the LD6004");
+assert(!carrier || ld2412_fp[1].x <= ld_pos.x - frame_t && rail_in >= ld2412_fp[1].y + 1, "cradle plate runs under the LD2412");
+assert(!carrier || reg_pos.y - frame_t >= -rail_in, "Mini-360 frame meets the rail oddly");
+assert(!carrier || ld_cover - cover_t + ld_aip_h > plate_t, "LD6004 ribs no higher than the plate");
+assert(!ld6004 || ld_top + frame_over < pcb_z - 2.25 - 6.06, "LD6004 frame reaches the PCB tab ramps");
+assert(!ld6004 || ld_pos.y - frame_t >= 0.5 && ld_pos.y + lp.y + frame_t <= 13, "LD6004 frame must stay between the LD2450 header line and the electrolytic");
+assert(!ld6004 || ld_pos.x - frame_t >= -15, "LD6004 frame runs under the LD2412");
+assert(!ld6004 || reg_pos.x + mp.x + frame_t <= 17 && reg_pos.y + mp.y + frame_t <= ld_pos.y - frame_t, "Mini-360 frame blocks the header corridor or the LD6004");
+assert(half_x - (carrier ? pcb_len / 2 + cav_gx : 29.3) >= 1.6, "end walls thinner than 1.6mm");
+assert(half - skin - nut_t - 0.6 - (pcb_width / 2 + cav_gy) >= 0.8, "no room for the nut traps");
+assert(h >= pcb_z + 4, "walls end below the PCB");
+assert(screw_z - nut_points / 2 - 0.2 > cover_t, "nut slot cuts into the cover");
+assert(max(screw_x) + (nut_flats + nut_fit) / 2 <= half - 1.6, "nut slot runs out of the wall");
+
+// PCB tab outlines (the ledges the board rolls onto), one per end, taken from the original ceiling-mount brackets
+module foot(s) import(s < 0 ? "tab-foot-usb-end.dxf" : "tab-foot-far-end.dxf");
+
+module prism(pts, y0, y1) translate([0, (y0 + y1) / 2, 0]) rotate([90, 0, 0]) linear_extrude(y1 - y0, center = true) polygon(pts);
+
+module tabs() for (s = [-1, 1]) translate([s * pcb_gap, 0, 0]) {
+    zb = pcb_z - 2.25;
+    translate([0, 0, zb]) linear_extrude(2.25) foot(s);
+    intersection() {
+        translate([0, 0, zb - 6]) linear_extrude(6) foot(s);
+        if (s < 0) mirror([1, 0, 0]) prism([[23.24, zb], [29.3, zb], [29.3, zb - 6.06]], -50, 50);
+        else {
+            prism([[23.24, zb], [29.3, zb], [29.3, zb - 6.06]], ld2450_y, 50);
+            prism([[27.99, zb], [29.3, zb], [29.3, zb - 1.31]], -50, ld2450_y);
+        }
+    }
+}
+
+module outline(g) outline2(g, g);
+module outline2(gx, gy) intersection() {
+    square([pcb_len + 2 * gx, pcb_width + 2 * gy], center = true);
+    circle(d = pcb_diag + 2 * gx, $fn = 180);
+}
+
+module mount() {
+    difference() {
+        translate([-half_x, -half, 0]) cube([2 * half_x, 2 * half, h]);
+        translate([0, 0, cover_t]) linear_extrude(h) outline2(cav_gx, cav_gy);
+        for (a = [0, 180], x = screw_x) rotate(a) translate([x, 0, screw_z]) {
+            rotate([-90, 0, 0]) cylinder(d = screw_d, h = half + 1, $fn = 32);
+            // nut drops in from the top point-down, flats against the slot sides so it can't turn
+            translate([-(nut_flats + nut_fit) / 2, half - skin - nut_t - 0.6, -nut_points / 2 - 0.2])
+                cube([nut_flats + nut_fit, nut_t + 0.6, h]);
+        }
+    }
+    if (!carrier) tabs();
+    if (xfmr_box) xfmr();
+    if (ld6004) { if (carrier) carrier_box(); else ld6004_frames(); }
+}
+
+module carrier_plate() {
+    e = pcb_width / 2 + pcb_gap;
+    translate([ld_pos.x - frame_t, ld_pos.y - frame_t]) square([lp.x + 2 * frame_t, lp.y + 2 * frame_t]);
+    translate([reg_pos.x - frame_t, reg_pos.y - frame_t]) square([mp.x + 2 * frame_t, mp.y + 2 * frame_t]);
+    translate([-4, reg_pos.y + mp.y]) square([12, ld_pos.y - reg_pos.y - mp.y]);          // Mini-360 to LD6004
+    translate([reg_pos.x - frame_t, -rail_in]) square([mp.x + 2 * frame_t, rail_in + reg_pos.y]); // Mini-360 to -y rail
+    for (l = links) translate([l[0], ld_pos.y]) square([l[1] - l[0], rail_in - ld_pos.y + 0.1]);
+    // long-edge rails tie the two end walls together, outside the LD2412
+    intersection() {
+        outline2(pcb_gap + cradle_t, pcb_gap);
+        for (sy = [-1, 1]) translate([-50, sy > 0 ? rail_in : -e]) square([100, e - rail_in]);
+    }
+}
+
+// the cradle: end walls + the box's old tabs + floor plate with the LD6004 and Mini-360 frames
+module carrier_part() difference() {
+    union() {
+        translate([0, 0, cover_t]) {
+            linear_extrude(plate_t) carrier_plate();
+            linear_extrude(h - skirt_h - cover_t) difference() { // up to the lid skirt, which presses it down
+                outline2(pcb_gap + cradle_t, pcb_gap);
+                outline(pcb_gap);
+                square([2 * (pcb_len / 2 - 6), 100], center = true); // ends only; the long sides stay open
+            }
+            translate(ld_pos) ring(lp.x, lp.y, ld_top - cover_t + frame_over);
+            translate(reg_pos) ring(mp.x, mp.y, plate_t + reg_board_t + frame_over + 0.5);
+            for (b = ld_rib) translate([ld_pos.x + clr + b[0], ld_pos.y, 0]) cube([b[1] - b[0], lp.y, ld_cover - cover_t + ld_aip_h]);
+        }
+        intersection() { tabs(); linear_extrude(h) outline2(pcb_gap + cradle_t, pcb_gap); } // the old box tabs, trimmed to the cradle
+    }
+    // window under the LD6004 between its two ribs: only the box's pad is in front of the antenna
+    translate([ld_pos.x, ld_pos.y, 0]) for (i = [0 : len(ld_rib) - 2])
+        translate([clr + ld_rib[i][1], 0, -1]) cube([ld_rib[i + 1][0] - ld_rib[i][1], lp.y, h]); // inside the frame walls only
+    translate([ld_pos.x, ld_pos.y, ld_cover + ld_aip_h]) cube([lp.x, lp.y, h]); // nothing above the ribs inside the frame
+}
+
+// carrier mode, in the box: the pad under the antenna, which also keys the cradle's window
+module carrier_box() {
+    translate([ld_pos.x + clr + ld_rib[0][1] + clr, ld_pos.y + clr, cover_t])
+        cube([ld_rib[1][0] - ld_rib[0][1] - 2 * clr, lp.y - 2 * clr, ld_cover - cover_t]);
+}
+
+// closed locating frame round an l x w pocket whose corner is at the origin
+module ring(l, w, ht) difference() {
+    translate([-frame_t, -frame_t, 0]) cube([l + 2 * frame_t, w + 2 * frame_t, ht]);
+    translate([0, 0, -1]) cube([l, w, ht + 2]);
+}
+
+// LD6004: the pocket floor thickened to ld_cover, two ribs hold its PCB level with the antenna package on that floor.
+// Mini-360: a low frame so its pads and trim pot stay reachable.
+module ld6004_frames() translate([0, 0, cover_t]) {
+    translate(ld_pos) {
+        ring(lp.x, lp.y, ld_top - cover_t + frame_over);
+        cube([lp.x, lp.y, ld_cover - cover_t]);
+        for (b = ld_rib) translate([clr + b[0], 0, 0]) cube([b[1] - b[0], lp.y, ld_cover - cover_t + ld_aip_h]);
+    }
+    translate(reg_pos) ring(mp.x, mp.y, reg_board_t + frame_over + 0.5);
+}
+
+module boards() {
+    color("green") translate([ld_pos.x + clr, ld_pos.y + clr, ld_cover + ld_aip_h]) cube([ld_size.x, ld_size.y, ld_pcb_t]);
+    color("black") translate([ld_pos.x + clr + 4, ld_pos.y + clr + 1, ld_cover]) cube([18, ld_size.y - 2, ld_aip_h]); // antenna package, roughly
+    color("royalblue") translate([reg_pos.x + clr, reg_pos.y + clr, cover_t + (carrier ? plate_t : 0)]) cube([reg_board.x, reg_board.y, reg_h]);
+}
+
+// Transformer box: its own floor and walls against the solid end wall, so mains stays out of the radar box.
+module xfmr() difference() {
+    translate([-half_x - xfmr_in.x - xfmr_wall, -xfmr_in.y / 2 - xfmr_wall, 0]) cube([xfmr_in.x + xfmr_wall + 0.5, xfmr_in.y + 2 * xfmr_wall, h]);
+    translate([-half_x - xfmr_in.x, -xfmr_in.y / 2, xfmr_floor]) cube([xfmr_in.x, xfmr_in.y, h]);
+    // the tie goes in one side, across the box, out the other and over the lid
+    translate([zip_x - zip_slot.x / 2, -xfmr_in.y / 2 - xfmr_wall - 1, screw_z - zip_slot.y / 2]) cube([zip_slot.x, xfmr_in.y + 2 * xfmr_wall + 2, zip_slot.y]);
+}
+
+// its lid, same friction-fit skirt as the main lid, printed plate-down
+module xfmr_lid() difference() {
+    union() {
+        translate([-half_x - xfmr_in.x - xfmr_wall, -xfmr_in.y / 2 - xfmr_wall, 0]) cube([xfmr_in.x + xfmr_wall, xfmr_in.y + 2 * xfmr_wall, lid_t]);
+        translate([-half_x - xfmr_in.x / 2, 0, 0]) linear_extrude(lid_t + skirt_h) difference() {
+            square([xfmr_in.x - 2 * fit, xfmr_in.y - 2 * fit], center = true);
+            square([xfmr_in.x - 2 * fit - 2 * skirt_t, xfmr_in.y - 2 * fit - 2 * skirt_t], center = true);
+        }
+    }
+    for (s = [-1, 1]) translate([-half_x - xfmr_in.x / 2, s * (xfmr_in.y / 2 - fit - skirt_t - cable_hole.y / 2 - 0.5), -1])
+        linear_extrude(lid_t + 2) rrect(cable_hole, cable_r);   // clear of the skirt
+}
+
+module pcb() translate([0, 0, pcb_z]) linear_extrude(1.7) outline(0);
+
+// Friction-fit lid, printed plate-down: a skirt pressed into the top of the box opening. It also keeps the nuts in.
+module lid() difference() {
+    union() {
+        translate([-half_x, -half, 0]) cube([2 * half_x, 2 * half, lid_t]);
+        linear_extrude(lid_t + skirt_h) difference() { outline2(cav_gx - fit, cav_gy - fit); outline2(cav_gx - fit - skirt_t, cav_gy - fit - skirt_t); }
+        if (carrier) translate([0, 0, lid_t + h]) mirror([0, 0, 1]) mirror([0, 1, 0]) push_posts(); // flipped over onto the box
+    }
+    // the USB hole runs on down through the skirt, notching its inner face
+    if (lid_port == "poe") translate([poe_x0, -poe_hole.y / 2, -1]) cube([poe_hole.x, poe_hole.y, lid_t + 2]);
+    else translate([usb_in - usb_hole.x / 2, 0, -1]) linear_extrude(lid_t + skirt_h + 2) rrect(usb_hole, usb_r);
+    for (x = lid_port == "poe" ? poe_vent_x : vent_x) if (!carrier || x + vent.x / 2 < pcb_len / 2 - 6.5) translate([x, 0, -1]) linear_extrude(lid_t + 2) rrect(vent, vent.x / 2); // fully rounded ends
+}
+
+// lid posts that press the R PRO-1 down at its four corners, in box coordinates (z = box top surface downward)
+module push_posts() for (p = push_posts) translate([0, 0, h - push_depth - push_extra])
+    linear_extrude(push_depth + push_extra) intersection() {
+        outline(-0.3); // on the board, clear of the cradle walls
+        translate([p[0] * pcb_len / 2 - (p[0] > 0 ? p[2] : 0), p[1] * pcb_width / 2 - (p[1] > 0 ? p[2] : 0)]) square(p[2]);
+    }
+
+// centred rectangle with rounded corners (hull of circles, so r = half the width still works)
+module rrect(size, r) hull() for (sx = [-1, 1], sy = [-1, 1]) translate([sx * (size.x / 2 - r), sy * (size.y / 2 - r)]) circle(r = r, $fn = 32);
+
+use <rpro1-parts.scad>
+
+if (part == "carrier") carrier_part();
+else if (part == "lid") lid();
+else if (part == "xfmr_lid") xfmr_lid();
+else if (part == "combo_lid") { lid(); xfmr_lid(); } // the two plates meet at the radar box end wall
+else if (check_fit) {
+    intersection() { mount(); union() { pcb(); if (ld6004) boards(); } }
+    if (ld6004 && carrier) intersection() { mount(); carrier_part(); }
+    if (ld6004 && carrier) intersection() { carrier_part(); union() { pcb(); rpro1_parts(pcb_z); } }
+}
+else { mount(); if (preview_parts) { color("green", 0.6) pcb(); if (ld6004) boards(); if (ld6004 && carrier) color("orange") carrier_part(); } }

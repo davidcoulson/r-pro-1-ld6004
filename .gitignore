@@ -1,0 +1,3 @@
+esphome/vendor/*.yaml
+esphome/secrets.yaml
+esphome/.esphome/
