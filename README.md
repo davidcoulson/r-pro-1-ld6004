@@ -31,6 +31,20 @@ The finished stack in the box, from above with the lid off (USB-C end at the top
 
 ![assembled, lid off](images/assembled-top.jpg)
 
+The LD6004 and Mini-360 in their frames, wired before the board goes in:
+
+![cradle wiring](images/cradle-wiring.jpg)
+
+The four wires soldered to the LD2450 header on the R PRO-1:
+
+![header wiring](images/header-wiring.jpg)
+
+The loaded cradle from below (the LD6004 shows through its window) and from the side:
+
+![cradle from below](images/assembled-underside.jpg)
+
+![cradle from the side](images/assembled-side.jpg)
+
 ## Hardware
 
 All parts are printed in PLA or PETG with no supports. The cradle and box print floor-down; the lids print plate-down.
