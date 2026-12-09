@@ -2,7 +2,7 @@
 
 Swap the LD2450 on an [Apollo R PRO-1](https://apolloautomation.com/products/r-pro-1) for a Hi-Link HLK-LD6004 60 GHz radar, and mount the result above a drywall ceiling. This repo has:
 
-- **`hardware/`**: an OpenSCAD box that sits on top of the drywall, plus a cradle that holds the R PRO-1, the LD6004 and a Mini-360 buck converter, and ready-made STLs.
+- **`hardware/`**: an OpenSCAD box that sits on top of the drywall, plus a cradle that holds the R PRO-1, the LD6004 and a 3.3 V regulator board, and ready-made STLs.
 - **`esphome/`**: an LD6004 package and an example device config that removes the LD2450 from Apollo's firmware.
 
 ![cradle](images/cradle-preview.png)
@@ -10,19 +10,21 @@ Swap the LD2450 on an [Apollo R PRO-1](https://apolloautomation.com/products/r-p
 ## How it goes together
 
 1. **Remove the LD2450.** Unplug it from its 2 × 4 2 mm header. The LD2412 stays.
-2. **Wire up the LD6004.** It runs on 3.3 V, but the header's own 3.3 V pin didn't power it in testing. Instead, a Mini-360 buck converter makes 3.3 V from the header's 5 V pin. Set the Mini-360 to 3.3 V *before* you connect the radar.
+2. **Wire up the LD6004.** It runs on 3.3 V, but the header's own 3.3 V pin didn't power it in testing. Instead, an AMS1117-3.3 regulator module (25.6 × 11.3 mm, wires soldered to its top pads) makes 3.3 V from the header's 5 V pin. Put a 100–220 µF capacitor across the LD6004's 3V3 and GND pins.
 
    | From | To |
    |---|---|
-   | Header 5V | Mini-360 IN+ |
-   | Header GND | Mini-360 IN− |
-   | Mini-360 OUT+ | LD6004 3V3 |
-   | Mini-360 OUT− | LD6004 GND |
+   | Header 5V | AMS1117 IN |
+   | Header GND | AMS1117 GND |
+   | AMS1117 OUT | LD6004 3V3 |
+   | AMS1117 GND | LD6004 GND |
    | Header GPIO17 (ESP TX) | LD6004 RX |
    | Header GPIO18 (ESP RX) | LD6004 TX |
 
    If the "Radar firmware" sensor stays empty after flashing, swap RX and TX.
-3. **Load the cradle on the bench.** Roll the R PRO-1 into the cradle LD2412 end first, the same way it would go into a box with built-in tabs. Then put the LD6004 antenna-down into its frame (the antenna end faces the LD2412 end) and the Mini-360 into the other frame. A dot of double-sided tape keeps each one in place.
+
+   **Power the R PRO-1 from a strong USB supply and a short cable.** The header's 5 V is whatever the USB feed delivers. On a weak supply it sags when the LD6004's radio starts, and the radar resets every 0.7 s or so. It does this with any regulator. The tell-tale is a radar that answers once at boot and then times out on every command. A 2 A charger or a bench supply fixed it in testing.
+3. **Load the cradle on the bench.** Roll the R PRO-1 into the cradle LD2412 end first, the same way it would go into a box with built-in tabs. Then put the LD6004 antenna-down into its frame (the antenna end faces the LD2412 end) and the regulator board into the other frame. A dot of double-sided tape keeps each one in place.
 4. **Drop the cradle into the box and press on the lid.** The lid skirt rests on the cradle's end walls, and four posts press the board onto its tabs.
 
 ![cutaway](images/cradle-in-box-cutaway.png)
@@ -31,7 +33,7 @@ The finished stack in the box, from above with the lid off (USB-C end at the top
 
 ![assembled, lid off](images/assembled-top.jpg)
 
-The LD6004 and Mini-360 in their frames, wired before the board goes in:
+The LD6004 and regulator in their frames, wired before the board goes in (this photo shows the earlier Mini-360):
 
 ![cradle wiring](images/cradle-wiring.jpg)
 
@@ -55,7 +57,7 @@ All parts are printed in PLA or PETG with no supports. The cradle and box print 
 
 | STL | What it is |
 |---|---|
-| `r-pro-1-ld6004-cradle.stl` | Cradle: PCB tabs, LD6004 frame, Mini-360 frame |
+| `r-pro-1-ld6004-cradle.stl` | Cradle: PCB tabs, LD6004 frame, regulator frame |
 | `r-pro-1-above-drywall-cradle-box.stl` | Box, with a closed transformer bay on the USB-C end |
 | `r-pro-1-above-drywall-cradle-combo-lid.stl` | Lid for the box and the transformer bay, in one piece |
 | `r-pro-1-above-drywall-cradle-lid.stl`, `...-xfmr-lid.stl` | The same two lids as separate parts |
@@ -79,7 +81,9 @@ Measurements to check on your own board before printing, all set at the top of `
 
 `rpro1-parts.scad` holds bounding boxes of the R PRO-1's components, taken from Apollo's 3D model of the board. Turning on `check_fit = true` intersects the cradle, box and lid with them. The 2D tab outlines in `tab-foot-*.dxf` come from earlier R PRO-1 ceiling-mount brackets.
 
-The file also builds the older designs. With `carrier = false`, the LD6004 and Mini-360 frames sit on the box floor instead of in a cradle. With `ld6004 = false`, you get the stock two-radar box.
+The regulator pocket is set by `reg_board` and `reg_pos`. The comment there gives the old values for a Mini-360 buck converter.
+
+The file also builds the older designs. With `carrier = false`, the LD6004 and regulator frames sit on the box floor instead of in a cradle. With `ld6004 = false`, you get the stock two-radar box.
 
 ## ESPHome
 

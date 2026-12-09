@@ -49,12 +49,12 @@ cable_hole = [usb_hole.y, usb_hole.x]; // one at each short (28mm) end of its li
 cable_r    = usb_r;
 zip_slot   = [5, 2.5]; // zip-tie slot through both long walls of the transformer box, at bolt height: along x (tie width) by z
 // LD6004 option: the LD2450 comes off and an HLK-LD6004 lies antenna-down on the cover beside where it was (+y side),
-// with a Mini-360 buck (5V -> 3.3V for the LD6004) on the floor the LD2450 left. The LD2450's 2 x 4 2mm header
+// with a 3.3 V regulator board for the LD6004 (AMS1117 module, fed from the header's 5 V) on the floor the LD2450 left. The LD2450's 2 x 4 2mm header
 // (x 19..26.5, y -9.2..-1.2) and the floor under it stay clear for the jumper wires. Positions from r-pro-1-pcb.obj:
 // nothing on the R PRO-1 hangs lower than z 11.7 (ESP32 module) over either pocket; the 10mm electrolytic starts at y 13.5.
 ld6004      = true;
 // Carrier (needs ld6004): a cradle that takes over the box's job. It carries the PCB tabs on two end walls and the
-// LD6004 / Mini-360 frames on a floor plate, so on the bench the R PRO-1 rolls into it LD2412-end first exactly as
+// LD6004 / regulator frames on a floor plate, so on the bench the R PRO-1 rolls into it LD2412-end first exactly as
 // it did into the box, everything gets wired, and the loaded cradle drops straight down into a plain box.
 // The lid skirt lands on the cradle's end walls and holds it all down. The box grows 1.4mm at each end to fit them.
 // Print the cradle plate-down, no supports. Hold the two small boards in their frames with a dot of double-sided tape.
@@ -65,10 +65,11 @@ ld_aip_h    = 1.14;      // antenna package above its PCB, measured: it rests on
 ld_rib      = [[2.5, 3.5], [26, 28]]; // ribs the PCB rests on, mm from the antenna-package end (that end faces -x)
 ld_pos      = [-12, 2.5]; // pocket corner
 ld_cover    = 1.5;       // cover under the LD6004: half a wavelength of 60GHz in PETG/PLA, so the plastic itself reflects least
-reg_board   = [17.35, 11.73]; // Mini-360, components up, measured (the listing said 17 x 11)
+reg_board   = [25.6, 11.3];   // 3.3 V regulator, components up, wires soldered to its top pads: AMS1117 module, measured.
+                              // The Mini-360 used before was [17.35, 11.73] with reg_pos [-6, -12.8].
 reg_board_t = 1;
 reg_h       = 4.5;       // with its inductor, only for the preview and the clearance check
-reg_pos     = [-6, -12.8]; // pocket corner, on the floor the LD2450 left
+reg_pos     = [17 - 1.2 - 26.4, -12.8]; // pocket corner, on the floor the LD2450 left: its frame ends where the header corridor starts
 push_depth  = 16.2;      // box top down to the back of the R PRO-1 with the cradle in, measured (the model says 17.2)
 push_extra  = 0.2;       // posts reach this far past it so the lid presses the board onto its tabs
 push_posts  = [[-1, 1, 6], [1, -1, 6], [1, 1, 6], [-1, -1, 4]]; // [x side, y side, size] in box coords; -x,-y has a part 4mm in
@@ -101,15 +102,15 @@ mp = reg_board + [2, 2] * clr + reg_extra;
 ld_top = ld_cover + ld_aip_h + ld_pcb_t;
 
 assert(!ld6004 || ld_top + wire_room <= parts_low - 1, "LD6004 runs into the R PRO-1's parts");
-assert(!ld6004 || cover_t + (carrier ? plate_t : 0) + reg_h <= parts_low - 1, "Mini-360 runs into the R PRO-1's parts");
+assert(!ld6004 || cover_t + (carrier ? plate_t : 0) + reg_h <= parts_low - 1, "regulator runs into the R PRO-1's parts");
 assert(!carrier || ld6004, "the carrier holds the LD6004");
 assert(!carrier || ld2412_fp[1].x <= ld_pos.x - frame_t && rail_in >= ld2412_fp[1].y + 1, "cradle plate runs under the LD2412");
-assert(!carrier || reg_pos.y - frame_t >= -rail_in, "Mini-360 frame meets the rail oddly");
+assert(!carrier || reg_pos.y - frame_t >= -rail_in, "regulator frame meets the rail oddly");
 assert(!carrier || cover_t + plate_t <= 4.05 - 0.5, "plate runs into the electrolytic");
 assert(!ld6004 || ld_top + frame_over < pcb_z - 2.25 - 6.06, "LD6004 frame reaches the PCB tab ramps");
 assert(!ld6004 || ld_pos.y - frame_t >= 0.5 && ld_pos.y + lp.y + frame_t <= 13, "LD6004 frame must stay between the LD2450 header line and the electrolytic");
 assert(!ld6004 || ld_pos.x - frame_t >= -15, "LD6004 frame runs under the LD2412");
-assert(!ld6004 || reg_pos.x + mp.x + frame_t <= 17 && reg_pos.y + mp.y + frame_t <= ld_pos.y - frame_t, "Mini-360 frame blocks the header corridor or the LD6004");
+assert(!ld6004 || reg_pos.x + mp.x + frame_t <= 17 && reg_pos.y + mp.y + frame_t <= ld_pos.y - frame_t, "regulator frame blocks the header corridor or the LD6004");
 assert(half_x - (carrier ? pcb_len / 2 + cav_gx : 29.3) >= 1.6, "end walls thinner than 1.6mm");
 assert(half - skin - nut_t - 0.6 - (pcb_width / 2 + cav_gy) >= 0.8, "no room for the nut traps");
 assert(h >= pcb_z + 4, "walls end below the PCB");
@@ -172,7 +173,7 @@ module carrier_lip() difference() {
     minkowski() { rpro1_parts(pcb_z); cube(0.6, center = true); }
 }
 
-// the cradle: end walls + the box's old tabs + floor plate with the LD6004 and Mini-360 frames
+// the cradle: end walls + the box's old tabs + floor plate with the LD6004 and regulator frames
 module carrier_part() difference() {
     union() {
         translate([0, 0, cover_t]) {
@@ -208,7 +209,7 @@ module ring(l, w, ht) difference() {
 }
 
 // LD6004: the pocket floor thickened to ld_cover, two ribs hold its PCB level with the antenna package on that floor.
-// Mini-360: a low frame so its pads and trim pot stay reachable.
+// Regulator: a low frame so its pads stay reachable.
 module ld6004_frames() translate([0, 0, cover_t]) {
     translate(ld_pos) {
         ring(lp.x, lp.y, ld_top - cover_t + frame_over);
