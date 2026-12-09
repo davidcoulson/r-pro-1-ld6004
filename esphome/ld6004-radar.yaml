@@ -70,7 +70,7 @@ select:
 
 interval:
   - interval: 24h
-    startup_delay: 15s
+    startup_delay: 60s # the radar may still be booting at 15 s after a power cut, and then misses the settings
     then:
       - select.set: { id: radar_installation_mode, option: top }
       - select.set: { id: radar_trigger_speed, option: fast }
