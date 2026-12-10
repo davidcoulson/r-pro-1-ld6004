@@ -59,6 +59,7 @@ All parts are printed in PLA or PETG with no supports. The cradle and box print 
 |---|---|
 | `r-pro-1-ld6004-cradle.stl` | Cradle: PCB tabs, LD6004 frame, regulator frame |
 | `xiao-ld6004-ld2412-cradle.stl` | Cradle without an R PRO-1: a XIAO ESP32-C5/C6, the LD6004, an HLK-LD2412 and the AMS1117, for the same box and lid |
+| `xiao-ld6004-ld2410c-cradle.stl` | The same with an HLK-LD2410C in place of the LD2412 |
 | `r-pro-1-above-drywall-cradle-box.stl` | Box, with a closed transformer bay on the USB-C end |
 | `r-pro-1-above-drywall-cradle-combo-lid.stl` | Lid for the box and the transformer bay, in one piece |
 | `r-pro-1-above-drywall-cradle-lid.stl`, `...-xfmr-lid.stl` | The same two lids as separate parts |
@@ -84,9 +85,11 @@ Measurements to check on your own board before printing, all set at the top of `
 
 The regulator pocket is set by `reg_board` and `reg_pos`. The comment there gives the old values for a Mini-360 buck converter.
 
-The XIAO cradle (`part = "xiao_carrier"`) fits the same box, lid and transformer bay. The XIAO stands on end under the lid's USB-C hole, with its components toward the end wall and jumper plugs on its header pins. The LD6004 keeps its place over the box's antenna pad, the AMS1117 sits on the plate beside it, and the LD2412 lies face-down along the long wall, on 0.6 mm ledges just above the box cover, so the loaded cradle holds it on the bench. The LD2412 size (`ld2412_size`, 28 × 11 mm) comes from listings, so measure yours. `part = "xiao_check"` must come out empty.
+The XIAO cradle (`part = "xiao_carrier"`) fits the same box, lid and transformer bay. The XIAO stands on end under the lid's USB-C hole, with its components toward the end wall and jumper plugs on its header pins. The LD6004 keeps its place over the box's antenna pad. The AMS1117 stands on its long edge in a slot between the LD6004 and the stiffening rail, pads facing the LD6004. The second radar lies face-down in a closed window, on 0.6 mm ledges just above the box cover, so the loaded cradle holds it on the bench. Set `radar2` to `"ld2412"` or `"ld2410c"`. The LD2412 size (28 × 11 mm) comes from listings and the LD2410C size (22 × 16 mm) from Hi-Link's drawing, so measure yours. `part = "xiao_check"` must come out empty.
 
-![XIAO cradle](images/xiao-cradle-preview.png)
+| LD2412 | LD2410C |
+|---|---|
+| ![XIAO cradle, LD2412](images/xiao-ld2412-cradle-preview.png) | ![XIAO cradle, LD2410C](images/xiao-ld2410c-cradle-preview.png) |
 
 The file also builds the older designs. With `carrier = false`, the LD6004 and regulator frames sit on the box floor instead of in a cradle. With `ld6004 = false`, you get the stock two-radar box.
 
