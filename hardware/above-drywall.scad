@@ -104,6 +104,7 @@ xc_wall     = 1;          // wall between two pockets
 xc_zt       = h - skirt_h - 0.5;       // XIAO's top (USB-C) end, just under the lid skirt
 xc_reg_pos  = [-15, 0];   // y is set below: the AMS1117 pocket ends one xc_wall short of the LD6004 pocket
 xc_ld2412_x = -13;        // LD2412 pocket corner x; its y is set by the AMS1117 pocket
+xc_rail     = [6, 12];    // rail along the +y long edge (the LD2412 side stays open), tied into both end walls so the cradle can't flex: width x top z (lid posts stop at 16.6)
 
 pcb_z = cover_t + sensor_h + sensor_gap;
 cav_gx = carrier ? pcb_gap + cradle_t + cradle_clr : pcb_gap; // box cavity past the PCB, at the ends
@@ -137,6 +138,7 @@ assert(!ld6004 || ld_pos.x - frame_t >= -15, "LD6004 frame runs under the LD2412
 assert(!ld6004 || reg_pos.x + mp.x + frame_t <= 17 && reg_pos.y + mp.y + frame_t <= ld_pos.y - frame_t, "regulator frame blocks the header corridor or the LD6004");
 assert(xc_l2.y >= -(pcb_width / 2 + cav_gy), "XIAO cradle: LD2412 pocket runs past the box wall");
 assert(norm([xc_l2.x + lp2.x + frame_t, xc_l2.y]) <= pcb_diag / 2 + pcb_gap, "XIAO cradle: LD2412 pocket runs into the rounded corner");
+assert(pcb_width / 2 + pcb_gap - xc_rail.x >= max(xc_hw + 1.6, ld_pos.y + lp.y + frame_t) + 2, "XIAO cradle: rail runs into the XIAO holder or the LD6004 frame");
 assert(xc_xt + 5 <= xc_rp.x - xc_wall, "XIAO cradle: XIAO plinth runs into the AMS1117 frame");
 assert(xc_xt + 5 <= ld_pos.x - frame_t, "XIAO cradle: XIAO plinth runs into the LD6004 frame");
 assert(xiao_x - pin_tail - 0.25 - 1.6 >= xc_end, "XIAO cradle: XIAO lips past the end wall");
@@ -344,6 +346,10 @@ module xiao_carrier_part() difference() {
         }
         xc_frames();
         xc_holder();
+        translate([0, 0, cover_t]) linear_extrude(xc_rail.y - cover_t) intersection() {
+            outline2(pcb_gap + cradle_t, pcb_gap);
+            translate([-50, pcb_width / 2 + pcb_gap - xc_rail.x]) square([100, xc_rail.x]);
+        }
     }
     // LD6004: the same window and rib floor as the R PRO-1 cradle, over the box's antenna pad
     translate([ld_pos.x, ld_pos.y, 0]) for (i = [0 : len(ld_rib) - 2])
