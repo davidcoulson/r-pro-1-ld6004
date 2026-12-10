@@ -86,9 +86,24 @@ cradle_t    = 1.2;       // cradle end walls
 cradle_clr  = 0.2;       // cradle to box, per side
 ld2412_fp   = [[-29, -18.5], [-15, 18.5]]; // floor the LD2412 board covers (face 0.7 above the cover): the plate stays off it
 rail_in     = 19.5;      // the plate's long-edge rails run from here out to the cavity wall, past the LD2412
-part          = "box";  // "box", "lid", "xfmr_lid", "combo_lid" (both lids as one piece) or "carrier"
+part          = "box";  // "box", "lid", "xfmr_lid", "combo_lid" (both lids as one piece), "carrier" or "xiao_carrier"
 preview_parts = false;
 check_fit     = false;
+// XIAO cradle (part "xiao_carrier"): no R PRO-1. The same box, lid and transformer bay hold a Seeed XIAO ESP32-C5/C6,
+// the LD6004, an HLK-LD2412 and the AMS1117. The LD6004 keeps its place over the box's antenna pad. The XIAO stands on
+// end under the lid's USB-C hole, components toward the end wall, header pins toward the middle, held as in
+// ~/dev/3d-prints/ld6004-ceiling-mount. The AMS1117 sits on the plate below the LD6004, and the LD2412 lies face-down on
+// the box cover in a window along the -y wall. Frames that meet share one xc_wall.
+xiao_size   = [17.8, 21]; // width, length (USB-C at the top end)
+xiao_pcb_t  = 1.15;       // measured
+pin_row     = 7.62;       // header rows, from the centre line
+pin_tail    = 1.85;       // header tails standing proud of the component face
+ld2412_size = [28, 11];   // from listings, not measured: check yours
+ld2412_t    = 1.2;        // guess; only sets the frame height
+xc_wall     = 1;          // wall between two pockets
+xc_zt       = h - skirt_h - 0.5;       // XIAO's top (USB-C) end, just under the lid skirt
+xc_reg_pos  = [-15, 0];   // y is set below: the AMS1117 pocket ends one xc_wall short of the LD6004 pocket
+xc_ld2412_x = -13;        // LD2412 pocket corner x; its y is set by the AMS1117 pocket
 
 pcb_z = cover_t + sensor_h + sensor_gap;
 cav_gx = carrier ? pcb_gap + cradle_t + cradle_clr : pcb_gap; // box cavity past the PCB, at the ends
@@ -100,6 +115,15 @@ cy    = pcb_width / 2 + pcb_gap;
 lp = [ld_size.x + 2 * clr, ld_size.y + 2 * clr];
 mp = reg_board + [2, 2] * clr + reg_extra;
 ld_top = ld_cover + ld_aip_h + ld_pcb_t;
+xc_usb_x  = usb_in - usb_hole.x / 2;             // lid USB-C hole centre
+xiao_x    = xc_usb_x + 1.63;                     // component face of the XIAO: its receptacle is centred 1.63 in front of it
+xc_hw     = xiao_size.x / 2 + clr;
+xc_zp     = xc_zt - xiao_size.y;                 // XIAO's lower end
+xc_xt     = xiao_x + xiao_pcb_t + 0.15;          // tongue face behind the XIAO
+xc_end    = -(pcb_len / 2 + pcb_gap);            // inside face of the cradle's -x end wall
+xc_rp     = [xc_reg_pos.x, ld_pos.y - xc_wall - mp.y];
+lp2       = ld2412_size + [2, 2] * clr;
+xc_l2     = [xc_ld2412_x, xc_rp.y - xc_wall - lp2.y];
 
 assert(!ld6004 || ld_top + wire_room <= parts_low - 1, "LD6004 runs into the R PRO-1's parts");
 assert(!ld6004 || cover_t + (carrier ? plate_t : 0) + reg_h <= parts_low - 1, "regulator runs into the R PRO-1's parts");
@@ -111,6 +135,13 @@ assert(!ld6004 || ld_top + frame_over < pcb_z - 2.25 - 6.06, "LD6004 frame reach
 assert(!ld6004 || ld_pos.y - frame_t >= 0.5 && ld_pos.y + lp.y + frame_t <= 13, "LD6004 frame must stay between the LD2450 header line and the electrolytic");
 assert(!ld6004 || ld_pos.x - frame_t >= -15, "LD6004 frame runs under the LD2412");
 assert(!ld6004 || reg_pos.x + mp.x + frame_t <= 17 && reg_pos.y + mp.y + frame_t <= ld_pos.y - frame_t, "regulator frame blocks the header corridor or the LD6004");
+assert(xc_l2.y >= -(pcb_width / 2 + cav_gy), "XIAO cradle: LD2412 pocket runs past the box wall");
+assert(norm([xc_l2.x + lp2.x + frame_t, xc_l2.y]) <= pcb_diag / 2 + pcb_gap, "XIAO cradle: LD2412 pocket runs into the rounded corner");
+assert(xc_xt + 5 <= xc_rp.x - xc_wall, "XIAO cradle: XIAO plinth runs into the AMS1117 frame");
+assert(xc_xt + 5 <= ld_pos.x - frame_t, "XIAO cradle: XIAO plinth runs into the LD6004 frame");
+assert(xiao_x - pin_tail - 0.25 - 1.6 >= xc_end, "XIAO cradle: XIAO lips past the end wall");
+assert(xc_zp - cover_t - plate_t >= 4, "XIAO cradle: no room under the XIAO's jumper plugs");
+assert(xc_hw + 1.6 <= pcb_width / 2 - 6 && xc_rp.x + mp.x + xc_wall < pcb_len / 2 - 6, "XIAO cradle: runs under a lid post");
 assert(half_x - (carrier ? pcb_len / 2 + cav_gx : 29.3) >= 1.6, "end walls thinner than 1.6mm");
 assert(half - skin - nut_t - 0.6 - (pcb_width / 2 + cav_gy) >= 0.8, "no room for the nut traps");
 assert(h >= pcb_z + 4, "walls end below the PCB");
@@ -271,9 +302,76 @@ module push_posts() for (p = push_posts) translate([0, 0, h - push_depth - push_
 // centred rectangle with rounded corners (hull of circles, so r = half the width still works)
 module rrect(size, r) hull() for (sx = [-1, 1], sy = [-1, 1]) translate([sx * (size.x / 2 - r), sy * (size.y / 2 - r)]) circle(r = r, $fn = 32);
 
+// ---------- XIAO cradle ----------
+module xc_plate() difference() {
+    outline2(pcb_gap + cradle_t, pcb_gap);
+    translate(xc_l2 - [0, 5]) square(lp2 + [0, 5]); // LD2412 window, open to the -y edge
+}
+
+// The XIAO drops in from the top. Its long edges are full of header solder, so nothing grips them:
+// two lips in front bear on the rows of header tails, a tongue behind bears on the bare strip between the headers.
+module xc_holder() translate([0, 0, cover_t]) {
+    zp = xc_zp - cover_t;  zt = xc_zt - cover_t;
+    translate([xc_end - 0.1, -xc_hw - 1.6, 0]) cube([xc_xt + 5 - xc_end + 0.1, 2 * xc_hw + 3.2, zp]);   // plinth
+    for (s = [-1, 1]) {
+        translate([xc_end - 0.1, s > 0 ? xc_hw : -xc_hw - 1.6, 0]) cube([xiao_x + xiao_pcb_t + 0.3 - xc_end + 0.1, 1.6, zt]); // cheek, tied to the end wall
+        translate([xiao_x - pin_tail - 0.25 - 1.6, s > 0 ? pin_row - 0.9 : -xc_hw - 0.1, 0]) cube([1.6, xc_hw + 0.1 - pin_row + 0.9, zt]); // lip
+    }
+    translate([xc_xt, -pin_row + 1.27 + 0.45, 0]) cube([5, 2 * (pin_row - 1.27 - 0.45), zt - 3]); // tongue
+}
+
+module xc_frames() translate([0, 0, cover_t]) intersection() { linear_extrude(h) outline2(pcb_gap + cradle_t, pcb_gap); difference() {
+    union() {
+        translate(ld_pos) ring(lp.x, lp.y, ld_top - cover_t + frame_over);
+        translate(xc_rp) ring(mp.x, mp.y, plate_t + reg_board_t + frame_over + 0.5);
+        translate(xc_l2) ring(lp2.x, lp2.y, plate_t + 1.5);
+    }
+    // pockets cut back out, so shared walls stay xc_wall thick and no frame reaches into a neighbour
+    for (q = [[ld_pos, lp], [xc_rp, mp], [xc_l2, lp2]]) translate([q[0].x, q[0].y, -1]) cube([q[1].x, q[1].y, h]);
+    translate(xc_l2 - [0, 5]) translate([0, 0, -1]) cube([lp2.x, 5, h]); // and the LD2412 pocket's -y side stays open
+} }
+
+module xiao_carrier_part() difference() {
+    union() {
+        translate([0, 0, cover_t]) {
+            linear_extrude(plate_t) xc_plate();
+            linear_extrude(h - skirt_h - cover_t) difference() { // end walls up to the lid skirt, which presses the cradle down
+                outline2(pcb_gap + cradle_t, pcb_gap);
+                outline(pcb_gap);
+                square([2 * (pcb_len / 2 - 6), 100], center = true);
+            }
+            for (b = ld_rib) translate([ld_pos.x + clr + b[0], ld_pos.y, 0]) cube([b[1] - b[0], lp.y, ld_cover - cover_t + ld_aip_h]);
+        }
+        xc_frames();
+        xc_holder();
+    }
+    // LD6004: the same window and rib floor as the R PRO-1 cradle, over the box's antenna pad
+    translate([ld_pos.x, ld_pos.y, 0]) for (i = [0 : len(ld_rib) - 2])
+        translate([clr + ld_rib[i][1], 0, -1]) cube([ld_rib[i + 1][0] - ld_rib[i][1], lp.y, h]);
+    translate([ld_pos.x, ld_pos.y, ld_cover + ld_aip_h]) cube([lp.x, lp.y, h]);
+}
+
+module xc_boards() {
+    color("green") translate([ld_pos.x + clr, ld_pos.y + clr, ld_cover + ld_aip_h]) cube([ld_size.x, ld_size.y, ld_pcb_t]);
+    color("black") translate([ld_pos.x + clr + 4, ld_pos.y + clr + 1, ld_cover]) cube([18, ld_size.y - 2, ld_aip_h]);
+    color("royalblue") translate([xc_rp.x + clr, xc_rp.y + clr, cover_t + plate_t]) cube([reg_board.x, reg_board.y, reg_h]);
+    color("darkgreen") translate([xc_l2.x + clr, xc_l2.y + clr, cover_t]) cube([ld2412_size.x, ld2412_size.y, ld2412_t]);
+    color("teal") translate([xiao_x, -xiao_size.x / 2, xc_zp]) cube([xiao_pcb_t, xiao_size.x, xiao_size.y]);
+    color("silver") translate([xiao_x - 3.26, -4.47, xc_zt - 7.3]) cube([3.26, 8.94, 7.3 + 1.2]); // USB-C receptacle
+    for (sy = [-1, 1], k = [0 : 6]) color("black") // jumper plugs on the header tails behind the board
+        translate([xiao_x + xiao_pcb_t, sy * pin_row - 1.25, xc_zt - 1.6 - 2.54 * k - 1.25]) cube([14, 2.5, 2.5]);
+}
+
 use <rpro1-parts.scad>
 
 if (part == "carrier") carrier_part();
+else if (part == "xiao_carrier") xiao_carrier_part();
+else if (part == "xiao_check") { // must be empty: boards in the cradle, cradle in the box, lid posts on the cradle
+    intersection() { xiao_carrier_part(); xc_boards(); }
+    intersection() { mount(); xiao_carrier_part(); }
+    intersection() { translate([0, 0, h + lid_t]) mirror([0, 0, 1]) mirror([0, 1, 0]) lid(); union() { xiao_carrier_part(); xc_boards(); } }
+}
+else if (part == "xiao_preview") { color("gold") xiao_carrier_part(); xc_boards(); }
 else if (part == "lid") lid();
 else if (part == "xfmr_lid") xfmr_lid();
 else if (part == "combo_lid") { lid(); xfmr_lid(); } // the two plates meet at the radar box end wall

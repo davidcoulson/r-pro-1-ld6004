@@ -58,6 +58,7 @@ All parts are printed in PLA or PETG with no supports. The cradle and box print 
 | STL | What it is |
 |---|---|
 | `r-pro-1-ld6004-cradle.stl` | Cradle: PCB tabs, LD6004 frame, regulator frame |
+| `xiao-ld6004-ld2412-cradle.stl` | Cradle without an R PRO-1: a XIAO ESP32-C5/C6, the LD6004, an HLK-LD2412 and the AMS1117, for the same box and lid |
 | `r-pro-1-above-drywall-cradle-box.stl` | Box, with a closed transformer bay on the USB-C end |
 | `r-pro-1-above-drywall-cradle-combo-lid.stl` | Lid for the box and the transformer bay, in one piece |
 | `r-pro-1-above-drywall-cradle-lid.stl`, `...-xfmr-lid.stl` | The same two lids as separate parts |
@@ -82,6 +83,10 @@ Measurements to check on your own board before printing, all set at the top of `
 `rpro1-parts.scad` holds bounding boxes of the R PRO-1's components, taken from Apollo's 3D model of the board. Turning on `check_fit = true` intersects the cradle, box and lid with them. The 2D tab outlines in `tab-foot-*.dxf` come from earlier R PRO-1 ceiling-mount brackets.
 
 The regulator pocket is set by `reg_board` and `reg_pos`. The comment there gives the old values for a Mini-360 buck converter.
+
+The XIAO cradle (`part = "xiao_carrier"`) fits the same box, lid and transformer bay. The XIAO stands on end under the lid's USB-C hole, with its components toward the end wall and jumper plugs on its header pins. The LD6004 keeps its place over the box's antenna pad, the AMS1117 sits on the plate beside it, and the LD2412 lies face-down on the box cover along the long wall. The LD2412 size (`ld2412_size`, 28 × 11 mm) comes from listings, so measure yours. `part = "xiao_check"` must come out empty.
+
+![XIAO cradle](images/xiao-cradle-preview.png)
 
 The file also builds the older designs. With `carrier = false`, the LD6004 and regulator frames sit on the box floor instead of in a cradle. With `ld6004 = false`, you get the stock two-radar box.
 
