@@ -104,6 +104,7 @@ xc_wall     = 1;          // wall between two pockets
 xc_zt       = h - skirt_h - 0.5;       // XIAO's top (USB-C) end, just under the lid skirt
 xc_reg_pos  = [-15, 0];   // y is set below: the AMS1117 pocket ends one xc_wall short of the LD6004 pocket
 xc_ld2412_x = -13;        // LD2412 pocket corner x; its y is set by the AMS1117 pocket
+xc_ledge    = [1.5, 0.6]; // ledges the LD2412 rests on at its two ends and +y side, so the loaded cradle holds it on the bench: width x thickness (its air gap to the cover)
 xc_rail     = [6, 12];    // rail along the +y long edge (the LD2412 side stays open), tied into both end walls so the cradle can't flex: width x top z (lid posts stop at 16.6)
 
 pcb_z = cover_t + sensor_h + sensor_gap;
@@ -346,6 +347,10 @@ module xiao_carrier_part() difference() {
         }
         xc_frames();
         xc_holder();
+        translate([xc_l2.x, xc_l2.y, cover_t]) difference() { // LD2412 ledges
+            cube([lp2.x, lp2.y, xc_ledge.y]);
+            translate([xc_ledge.x, -1, -1]) cube([lp2.x - 2 * xc_ledge.x, lp2.y - xc_ledge.x + 1, xc_ledge.y + 2]);
+        }
         translate([0, 0, cover_t]) linear_extrude(xc_rail.y - cover_t) intersection() {
             outline2(pcb_gap + cradle_t, pcb_gap);
             translate([-50, pcb_width / 2 + pcb_gap - xc_rail.x]) square([100, xc_rail.x]);
@@ -361,7 +366,7 @@ module xc_boards() {
     color("green") translate([ld_pos.x + clr, ld_pos.y + clr, ld_cover + ld_aip_h]) cube([ld_size.x, ld_size.y, ld_pcb_t]);
     color("black") translate([ld_pos.x + clr + 4, ld_pos.y + clr + 1, ld_cover]) cube([18, ld_size.y - 2, ld_aip_h]);
     color("royalblue") translate([xc_rp.x + clr, xc_rp.y + clr, cover_t + plate_t]) cube([reg_board.x, reg_board.y, reg_h]);
-    color("darkgreen") translate([xc_l2.x + clr, xc_l2.y + clr, cover_t]) cube([ld2412_size.x, ld2412_size.y, ld2412_t]);
+    color("darkgreen") translate([xc_l2.x + clr, xc_l2.y + clr, cover_t + xc_ledge.y]) cube([ld2412_size.x, ld2412_size.y, ld2412_t]);
     color("teal") translate([xiao_x, -xiao_size.x / 2, xc_zp]) cube([xiao_pcb_t, xiao_size.x, xiao_size.y]);
     color("silver") translate([xiao_x - 3.26, -4.47, xc_zt - 7.3]) cube([3.26, 8.94, 7.3 + 1.2]); // USB-C receptacle
     for (sy = [-1, 1], k = [0 : 6]) color("black") // jumper plugs on the header tails behind the board

@@ -84,7 +84,7 @@ Measurements to check on your own board before printing, all set at the top of `
 
 The regulator pocket is set by `reg_board` and `reg_pos`. The comment there gives the old values for a Mini-360 buck converter.
 
-The XIAO cradle (`part = "xiao_carrier"`) fits the same box, lid and transformer bay. The XIAO stands on end under the lid's USB-C hole, with its components toward the end wall and jumper plugs on its header pins. The LD6004 keeps its place over the box's antenna pad, the AMS1117 sits on the plate beside it, and the LD2412 lies face-down on the box cover along the long wall. The LD2412 size (`ld2412_size`, 28 × 11 mm) comes from listings, so measure yours. `part = "xiao_check"` must come out empty.
+The XIAO cradle (`part = "xiao_carrier"`) fits the same box, lid and transformer bay. The XIAO stands on end under the lid's USB-C hole, with its components toward the end wall and jumper plugs on its header pins. The LD6004 keeps its place over the box's antenna pad, the AMS1117 sits on the plate beside it, and the LD2412 lies face-down along the long wall, on 0.6 mm ledges just above the box cover, so the loaded cradle holds it on the bench. The LD2412 size (`ld2412_size`, 28 × 11 mm) comes from listings, so measure yours. `part = "xiao_check"` must come out empty.
 
 ![XIAO cradle](images/xiao-cradle-preview.png)
 
