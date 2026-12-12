@@ -63,6 +63,7 @@ All parts are printed in PLA or PETG with no supports. The cradle and box print 
 | `r-pro-1-above-drywall-cradle-box.stl` | Box, with a closed transformer bay on the USB-C end |
 | `r-pro-1-above-drywall-cradle-combo-lid.stl` | Lid for the box and the transformer bay, in one piece |
 | `r-pro-1-above-drywall-cradle-lid.stl`, `...-xfmr-lid.stl` | The same two lids as separate parts |
+| `r-pro-1-brace-foot.stl` | L-shaped foot with the box's bolt wall, for the far end of the plate where it can't be screwed into a joist. Print foot-down, no supports |
 
 ![lid](images/cradle-lid-preview.png)
 

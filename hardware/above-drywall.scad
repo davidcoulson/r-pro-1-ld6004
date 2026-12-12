@@ -86,7 +86,12 @@ cradle_t    = 1.2;       // cradle end walls
 cradle_clr  = 0.2;       // cradle to box, per side
 ld2412_fp   = [[-29, -18.5], [-15, 18.5]]; // floor the LD2412 board covers (face 0.7 above the cover): the plate stays off it
 rail_in     = 19.5;      // the plate's long-edge rails run from here out to the cavity wall, past the LD2412
-part          = "box";  // "box", "lid", "xfmr_lid", "combo_lid" (both lids as one piece), "carrier" or "xiao_carrier"
+part          = "box";  // "box", "lid", "xfmr_lid", "combo_lid" (both lids as one piece), "carrier", "xiao_carrier" or "brace_foot"
+// brace_foot: an L. The box's bolt wall alone (same holes and nut traps), with a foot on the drywall reaching in from its
+// outside face, for a plate end that can't be screwed into the joist. Print foot-down, no supports.
+foot_len      = 20;     // foot depth from the wall's outside face
+foot_t        = 2.4;    // foot thickness (the box cover is only cover_t)
+foot_web      = 5;      // triangular support strip where the foot joins the wall, each leg
 preview_parts = false;
 check_fit     = false;
 // XIAO cradle (part "xiao_carrier"): no R PRO-1. The same box, lid and transformer bay hold a Seeed XIAO ESP32-C5/C6,
@@ -180,8 +185,7 @@ module outline2(gx, gy) intersection() {
     circle(d = pcb_diag + 2 * gx, $fn = 180);
 }
 
-module mount() {
-    difference() {
+module shell() difference() {
         translate([-half_x, -half, 0]) cube([2 * half_x, 2 * half, h]);
         translate([0, 0, cover_t]) linear_extrude(h) outline2(cav_gx, cav_gy);
         for (a = [0, 180], x = screw_x) rotate(a) translate([x, 0, screw_z]) {
@@ -190,7 +194,10 @@ module mount() {
             translate([-(nut_flats + nut_fit) / 2, half - skin - nut_t - 0.6, -nut_points / 2 - 0.2])
                 cube([nut_flats + nut_fit, nut_t + 0.6, h]);
         }
-    }
+}
+
+module mount() {
+    shell();
     if (!carrier) tabs();
     if (xfmr_box) xfmr();
     if (ld6004) { if (carrier) carrier_box(); else ld6004_frames(); }
@@ -379,7 +386,17 @@ module xc_boards() {
 
 use <rpro1-parts.scad>
 
+module brace_foot() {
+    wall_t = half - (pcb_width / 2 + cav_gy); // the box's bolt wall thickness
+    y_in = half - wall_t;
+    intersection() { shell(); translate([-half_x, y_in, 0]) cube([2 * half_x, wall_t, h]); } // wall with holes and nut traps
+    translate([-half_x, half - foot_len, 0]) cube([2 * half_x, foot_len, foot_t]);
+    // support strip where the foot meets the wall
+    rotate(90) prism([[y_in - foot_web, foot_t], [y_in + 0.01, foot_t], [y_in + 0.01, foot_t + foot_web]], -half_x, half_x);
+}
+
 if (part == "carrier") carrier_part();
+else if (part == "brace_foot") brace_foot();
 else if (part == "xiao_carrier") xiao_carrier_part();
 else if (part == "xiao_check") { // must be empty: boards in the cradle, cradle in the box, lid posts on the cradle
     intersection() { xiao_carrier_part(); xc_boards(); }
